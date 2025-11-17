@@ -14,11 +14,20 @@ import de.uni_passau.fim.se2.se.test_prioritisation.stopping_conditions.Stopping
  */
 public final class RandomSearch<E extends Encoding<E>> implements SearchAlgorithm<E> {
 
+    private final StoppingCondition stoppingCondition;
+    private final EncodingGenerator<E> encodingGenerator;
+    private final FitnessFunction<E> fitnessFunction;
+
     public RandomSearch(
             final StoppingCondition stoppingCondition,
             final EncodingGenerator<E> encodingGenerator,
             final FitnessFunction<E> fitnessFunction) {
-        throw new UnsupportedOperationException("Implement me");
+        if (stoppingCondition == null || encodingGenerator == null || fitnessFunction == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+        this.stoppingCondition = stoppingCondition;
+        this.encodingGenerator = encodingGenerator;
+        this.fitnessFunction = fitnessFunction;
     }
 
     /**
@@ -28,11 +37,27 @@ public final class RandomSearch<E extends Encoding<E>> implements SearchAlgorith
      */
     @Override
     public E findSolution() {
-        throw new UnsupportedOperationException("Implement me");
+        stoppingCondition.notifySearchStarted();
+
+        E best = encodingGenerator.get();
+        double bestVal = fitnessFunction.maximise(best);
+        stoppingCondition.notifyFitnessEvaluation();
+
+        while (!stoppingCondition.searchMustStop()) {
+            E cand = encodingGenerator.get();
+            double val = fitnessFunction.maximise(cand);
+            stoppingCondition.notifyFitnessEvaluation();
+            if (val > bestVal) {
+                best = cand;
+                bestVal = val;
+            }
+        }
+
+        return best;
     }
 
     @Override
     public StoppingCondition getStoppingCondition() {
-        throw new UnsupportedOperationException("Implement me");
+        return stoppingCondition;
     }
 }

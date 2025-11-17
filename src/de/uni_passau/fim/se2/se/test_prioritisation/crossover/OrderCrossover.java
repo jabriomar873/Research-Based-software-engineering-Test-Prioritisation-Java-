@@ -33,6 +33,49 @@ public class OrderCrossover implements Crossover<TestOrder> {
      */
     @Override
     public TestOrder apply(TestOrder parent1, TestOrder parent2) {
-        throw new UnsupportedOperationException("Implement me");
+        if (parent1 == null || parent2 == null) {
+            throw new NullPointerException("parents must not be null");
+        }
+        final int n = parent1.size();
+        if (n != parent2.size()) {
+            throw new IllegalArgumentException("Parent sizes must match");
+        }
+
+        int a = random.nextInt(n);
+        int b = random.nextInt(n);
+        if (a > b) {
+            int t = a; a = b; b = t;
+        }
+
+        final int[] child = new int[n];
+        Arrays.fill(child, -1);
+
+        // copy segment from parent1
+        final int[] p1 = parent1.getPositions();
+        final int[] p2 = parent2.getPositions();
+        for (int i = a; i <= b; i++) {
+            child[i] = p1[i];
+        }
+
+        // fill remaining from parent2 in order
+        int idx = (b + 1) % n;
+        for (int i = 0; i < n; i++) {
+            int gene = p2[(b + 1 + i) % n];
+            // if gene not present in child, place it at next free position
+            boolean present = false;
+            for (int j = a; j <= b; j++) {
+                if (child[j] == gene) { present = true; break; }
+            }
+            if (!present) {
+                // find next free slot (outside [a,b])
+                while (idx >= a && idx <= b) {
+                    idx = (idx + 1) % n;
+                }
+                child[idx] = gene;
+                idx = (idx + 1) % n;
+            }
+        }
+
+        return new TestOrder(parent1.getMutation(), child);
     }
 }

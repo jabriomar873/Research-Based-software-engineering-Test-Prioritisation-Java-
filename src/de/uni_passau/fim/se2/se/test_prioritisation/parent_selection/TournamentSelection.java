@@ -12,6 +12,10 @@ public class TournamentSelection implements ParentSelection<TestOrder> {
      */
     private final static int DEFAULT_TOURNAMENT_SIZE = 5;
 
+    private final int tournamentSize;
+    private final APLC fitnessFunction;
+    private final Random random;
+
     /**
      * Creates a new tournament selection operator.
      *
@@ -20,7 +24,15 @@ public class TournamentSelection implements ParentSelection<TestOrder> {
      * @throws NullPointerException if any of the arguments is {@code null}
      */
     public TournamentSelection(int tournamentSize, APLC fitnessFunction, Random random) {
-        throw new UnsupportedOperationException("Implement me");
+        if (fitnessFunction == null || random == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+        if (tournamentSize <= 0) {
+            throw new IllegalArgumentException("tournamentSize must be positive");
+        }
+        this.tournamentSize = tournamentSize;
+        this.fitnessFunction = fitnessFunction;
+        this.random = random;
     }
 
     /**
@@ -42,6 +54,28 @@ public class TournamentSelection implements ParentSelection<TestOrder> {
      */
     @Override
     public TestOrder selectParent(List<TestOrder> population) {
-        throw new UnsupportedOperationException("Implement me");
+        if (population == null || population.isEmpty()) {
+            throw new IllegalArgumentException("population must not be null or empty");
+        }
+        final int popSize = population.size();
+        final int k = Math.min(tournamentSize, popSize);
+
+        TestOrder best = null;
+        double bestFitness = Double.NEGATIVE_INFINITY;
+
+        // sample without replacement
+        final List<Integer> indices = new ArrayList<>();
+        for (int i = 0; i < popSize; i++) indices.add(i);
+        Collections.shuffle(indices, random);
+
+        for (int i = 0; i < k; i++) {
+            TestOrder candidate = population.get(indices.get(i));
+            double fit = fitnessFunction.maximise(candidate);
+            if (fit > bestFitness || best == null) {
+                best = candidate;
+                bestFitness = fit;
+            }
+        }
+        return best;
     }
 }

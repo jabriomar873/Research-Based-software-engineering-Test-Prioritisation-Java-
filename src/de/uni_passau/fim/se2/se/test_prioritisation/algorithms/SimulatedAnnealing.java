@@ -21,6 +21,12 @@ import java.util.Random;
  */
 public final class SimulatedAnnealing<E extends Encoding<E>> implements SearchAlgorithm<E> {
 
+    private final StoppingCondition stoppingCondition;
+    private final EncodingGenerator<E> encodingGenerator;
+    private final FitnessFunction<E> energy;
+    private final int degreesOfFreedom;
+    private final Random random;
+
     /**
      * Constructs a new simulated annealing algorithm.
      *
@@ -36,7 +42,17 @@ public final class SimulatedAnnealing<E extends Encoding<E>> implements SearchAl
             final FitnessFunction<E> energy,
             final int degreesOfFreedom,
             final Random random) {
-        throw new UnsupportedOperationException("Implement me");
+        if (stoppingCondition == null || encodingGenerator == null || energy == null || random == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+        if (degreesOfFreedom <= 0) {
+            throw new IllegalArgumentException("degreesOfFreedom must be positive");
+        }
+        this.stoppingCondition = stoppingCondition;
+        this.encodingGenerator = encodingGenerator;
+        this.energy = energy;
+        this.degreesOfFreedom = degreesOfFreedom;
+        this.random = random;
     }
 
     /**
@@ -45,11 +61,81 @@ public final class SimulatedAnnealing<E extends Encoding<E>> implements SearchAl
      */
     @Override
     public E findSolution() {
-        throw new UnsupportedOperationException("Implement me");
+        stoppingCondition.notifySearchStarted();
+
+        // initial solution
+        E current = encodingGenerator.get();
+        double currentEnergy = energy.minimise(current);
+        stoppingCondition.notifyFitnessEvaluation();
+        E best = current;
+        double bestEnergy = currentEnergy;
+
+        // Estimate initial temperature tau0 via random walk over degreesOfFreedom iterations
+        double avgDelta = 0.0;
+        double prevE = currentEnergy;
+        for (int i = 0; i < degreesOfFreedom && !stoppingCondition.searchMustStop(); i++) {
+            E neighbor = current.deepCopy().mutate();
+            double e = energy.minimise(neighbor);
+            stoppingCondition.notifyFitnessEvaluation();
+            avgDelta += Math.abs(e - prevE);
+            prevE = e;
+            current = neighbor;
+            currentEnergy = e;
+            if (currentEnergy < bestEnergy) {
+                best = current;
+                bestEnergy = currentEnergy;
+            }
+        }
+        if (degreesOfFreedom > 0) avgDelta /= degreesOfFreedom;
+
+        double p0 = 0.5;
+        double tau = 1.0;
+        if (avgDelta > 0) {
+            tau = -avgDelta / Math.log(p0);
+            if (tau <= 0) tau = 1.0;
+        }
+
+        final int Naccept = 12 * degreesOfFreedom;
+        final int maxTrials = 100 * degreesOfFreedom;
+
+        // Main annealing loop
+        while (!stoppingCondition.searchMustStop()) {
+            int accepted = 0;
+            int trials = 0;
+            while (accepted < Naccept && trials < maxTrials && !stoppingCondition.searchMustStop()) {
+                E candidate = current.deepCopy().mutate();
+                double candEnergy = energy.minimise(candidate);
+                stoppingCondition.notifyFitnessEvaluation();
+
+                double delta = candEnergy - currentEnergy;
+                boolean accept = false;
+                if (delta <= 0) {
+                    accept = true;
+                } else {
+                    double prob = Math.exp(-delta / tau);
+                    if (random.nextDouble() < prob) accept = true;
+                }
+
+                if (accept) {
+                    current = candidate;
+                    currentEnergy = candEnergy;
+                    accepted++;
+                    if (currentEnergy < bestEnergy) {
+                        best = current;
+                        bestEnergy = currentEnergy;
+                    }
+                }
+                trials++;
+            }
+            // geometric cooling
+            tau = 0.9 * tau;
+        }
+
+        return best;
     }
 
     @Override
     public StoppingCondition getStoppingCondition() {
-        throw new UnsupportedOperationException("Implement me");
+        return stoppingCondition;
     }
 }

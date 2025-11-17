@@ -13,6 +13,10 @@ import de.uni_passau.fim.se2.se.test_prioritisation.stopping_conditions.Stopping
  */
 public final class RandomWalk<E extends Encoding<E>> implements SearchAlgorithm<E> {
 
+    private final StoppingCondition stoppingCondition;
+    private final EncodingGenerator<E> encodingGenerator;
+    private final FitnessFunction<E> fitnessFunction;
+
     /**
      * Constructs a new random walk algorithm.
      *
@@ -24,7 +28,12 @@ public final class RandomWalk<E extends Encoding<E>> implements SearchAlgorithm<
             final StoppingCondition stoppingCondition,
             final EncodingGenerator<E> encodingGenerator,
             final FitnessFunction<E> fitnessFunction) {
-        throw new UnsupportedOperationException("Implement me");
+        if (stoppingCondition == null || encodingGenerator == null || fitnessFunction == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+        this.stoppingCondition = stoppingCondition;
+        this.encodingGenerator = encodingGenerator;
+        this.fitnessFunction = fitnessFunction;
     }
 
     /**
@@ -36,12 +45,33 @@ public final class RandomWalk<E extends Encoding<E>> implements SearchAlgorithm<
      */
     @Override
     public E findSolution() {
-        throw new UnsupportedOperationException("Implement me");
+        stoppingCondition.notifySearchStarted();
+
+        E current = encodingGenerator.get();
+        double currentVal = fitnessFunction.maximise(current);
+        stoppingCondition.notifyFitnessEvaluation();
+
+        E best = current;
+        double bestVal = currentVal;
+
+        while (!stoppingCondition.searchMustStop()) {
+            E neighbor = current.deepCopy().mutate();
+            double val = fitnessFunction.maximise(neighbor);
+            stoppingCondition.notifyFitnessEvaluation();
+            if (val > bestVal) {
+                best = neighbor;
+                bestVal = val;
+            }
+            current = neighbor;
+            currentVal = val;
+        }
+
+        return best;
     }
 
     @Override
     public StoppingCondition getStoppingCondition() {
-        throw new UnsupportedOperationException("Implement me");
+        return stoppingCondition;
     }
 
 }

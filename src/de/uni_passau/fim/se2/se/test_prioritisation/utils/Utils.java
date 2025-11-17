@@ -50,7 +50,11 @@ public class Utils {
      * @return degrees of freedom
      */
     public static int degreesOfFreedom(final int testCases) {
-        throw new UnsupportedOperationException("Implement me");
+        if (testCases <= 0) {
+            throw new IllegalArgumentException("testCases must be positive");
+        }
+        // For a permutation of n test cases we consider n degrees of freedom
+        return testCases;
     }
 
     /**

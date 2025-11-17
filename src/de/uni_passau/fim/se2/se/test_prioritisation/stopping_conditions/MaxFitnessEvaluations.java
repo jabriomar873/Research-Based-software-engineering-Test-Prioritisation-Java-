@@ -6,26 +6,32 @@ package de.uni_passau.fim.se2.se.test_prioritisation.stopping_conditions;
 public class MaxFitnessEvaluations implements StoppingCondition {
 
     public MaxFitnessEvaluations(final int maxFitnessEvaluations) {
-        throw new UnsupportedOperationException("Implement me");
+        if (maxFitnessEvaluations <= 0) {
+            throw new IllegalArgumentException("maxFitnessEvaluations must be positive");
+        }
+        this.max = maxFitnessEvaluations;
     }
 
     @Override
     public void notifySearchStarted() {
-        throw new UnsupportedOperationException("Implement me");
+        this.count = 0;
     }
 
     @Override
     public void notifyFitnessEvaluation() {
-        throw new UnsupportedOperationException("Implement me");
+        this.count++;
     }
 
     @Override
     public boolean searchMustStop() {
-        throw new UnsupportedOperationException("Implement me");
+        return count >= max;
     }
 
     @Override
     public double getProgress() {
-        throw new UnsupportedOperationException("Implement me");
+        return Math.min(1.0, (double) count / (double) max);
     }
+
+    private final int max;
+    private int count = 0;
 }

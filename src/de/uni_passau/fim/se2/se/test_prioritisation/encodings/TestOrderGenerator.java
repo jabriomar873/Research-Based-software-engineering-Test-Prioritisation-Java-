@@ -11,6 +11,10 @@ import java.util.Random;
  */
 public class TestOrderGenerator implements EncodingGenerator<TestOrder> {
 
+    private final Random random;
+    private final Mutation<TestOrder> mutation;
+    private final int testCases;
+
     /**
      * Creates a new test order generator with the given mutation and number of test cases.
      *
@@ -19,7 +23,15 @@ public class TestOrderGenerator implements EncodingGenerator<TestOrder> {
      * @param testCases  the number of test cases in the ordering
      */
     public TestOrderGenerator(final Random random, final Mutation<TestOrder> mutation, final int testCases) {
-        throw new UnsupportedOperationException("Implement me");
+        if (random == null || mutation == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+        if (testCases <= 0) {
+            throw new IllegalArgumentException("testCases must be positive");
+        }
+        this.random = random;
+        this.mutation = mutation;
+        this.testCases = testCases;
     }
 
     /**
@@ -29,6 +41,17 @@ public class TestOrderGenerator implements EncodingGenerator<TestOrder> {
      */
     @Override
     public TestOrder get() {
-        throw new UnsupportedOperationException("Implement me");
+        final int[] ordering = new int[testCases];
+        for (int i = 0; i < testCases; i++) {
+            ordering[i] = i;
+        }
+        // Fisher-Yates shuffle
+        for (int i = testCases - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int tmp = ordering[i];
+            ordering[i] = ordering[j];
+            ordering[j] = tmp;
+        }
+        return new TestOrder(mutation, ordering);
     }
 }

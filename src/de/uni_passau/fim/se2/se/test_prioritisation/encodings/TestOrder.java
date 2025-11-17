@@ -23,7 +23,10 @@ public class TestOrder extends Encoding<TestOrder> {
      */
     public TestOrder(Mutation<TestOrder> mutation, int[] positions) {
         super(mutation);
-        throw new UnsupportedOperationException("Implement me");
+        this.positions = positions.clone();
+        if (!isValid(this.positions)) {
+            throw new IllegalArgumentException("Invalid test order encoding");
+        }
     }
 
     /**
@@ -35,7 +38,21 @@ public class TestOrder extends Encoding<TestOrder> {
      * @return {@code true} if the given prioritization is valid, {@code false} otherwise
      */
     public static boolean isValid(final int[] tests) {
-        throw new UnsupportedOperationException("Implement me");
+        if (tests == null || tests.length == 0) {
+            return false;
+        }
+        final int n = tests.length;
+        final boolean[] seen = new boolean[n];
+        for (int value : tests) {
+            if (value < 0 || value >= n) {
+                return false;
+            }
+            if (seen[value]) {
+                return false;
+            }
+            seen[value] = true;
+        }
+        return true;
     }
 
     /**
@@ -43,7 +60,7 @@ public class TestOrder extends Encoding<TestOrder> {
      */
     @Override
     public TestOrder deepCopy() {
-        throw new UnsupportedOperationException("Implement me");
+        return new TestOrder(getMutation(), positions.clone());
     }
 
     /**

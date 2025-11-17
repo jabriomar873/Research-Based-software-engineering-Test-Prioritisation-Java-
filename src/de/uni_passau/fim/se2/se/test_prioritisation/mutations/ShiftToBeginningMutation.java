@@ -26,6 +26,24 @@ public class ShiftToBeginningMutation implements Mutation<TestOrder> {
      */
     @Override
     public TestOrder apply(TestOrder encoding) {
-        throw new UnsupportedOperationException("Implement me");
+        if (encoding == null) {
+            throw new NullPointerException("encoding");
+        }
+        final int[] orig = encoding.getPositions();
+        final int n = orig.length;
+        if (n <= 1) {
+            return encoding.deepCopy();
+        }
+
+        final int idx = random.nextInt(n);
+        // create new ordering with element at idx shifted to beginning
+        final int[] newPos = new int[n];
+        newPos[0] = orig[idx];
+        int k = 1;
+        for (int i = 0; i < n; i++) {
+            if (i == idx) continue;
+            newPos[k++] = orig[i];
+        }
+        return new TestOrder(this, newPos);
     }
 }
