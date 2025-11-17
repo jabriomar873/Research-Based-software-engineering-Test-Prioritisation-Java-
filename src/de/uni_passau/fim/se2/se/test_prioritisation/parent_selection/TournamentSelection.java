@@ -58,7 +58,10 @@ public class TournamentSelection implements ParentSelection<TestOrder> {
             throw new IllegalArgumentException("population must not be null or empty");
         }
         final int popSize = population.size();
-        final int k = Math.min(tournamentSize, popSize);
+        if (tournamentSize > popSize) {
+            throw new IllegalArgumentException("Tournament size cannot be larger than population size");
+        }
+        final int k = tournamentSize;
 
         TestOrder best = null;
         double bestFitness = Double.NEGATIVE_INFINITY;

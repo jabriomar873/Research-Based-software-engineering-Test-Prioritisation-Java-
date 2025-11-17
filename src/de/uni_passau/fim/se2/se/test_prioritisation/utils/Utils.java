@@ -50,11 +50,12 @@ public class Utils {
      * @return degrees of freedom
      */
     public static int degreesOfFreedom(final int testCases) {
-        if (testCases <= 0) {
-            throw new IllegalArgumentException("testCases must be positive");
+        if (testCases < 0) {
+            throw new IllegalArgumentException("testCases must be non-negative");
         }
-        // For a permutation of n test cases we consider n degrees of freedom
-        return testCases;
+        if (testCases <= 1) return 0;
+        // For a permutation of n test cases degrees of freedom = n - 1
+        return testCases - 1;
     }
 
     /**
