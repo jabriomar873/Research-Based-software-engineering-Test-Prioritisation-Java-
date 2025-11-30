@@ -32,5 +32,10 @@ public class IntHashMapAdditionalTest {
         assertNull(m.get(1));
         // contains null should throw
         assertThrows(NullPointerException.class, () -> m.contains(null));
+        // insert colliding key to force chaining and remove prev!=null branch
+        IntHashMap mm = new IntHashMap(2, 0.75f);
+        mm.put(1, "one");
+        mm.put(3, "three"); // likely same bucket as 1 with small capacity
+        assertEquals("three", mm.remove(3));
     }
 }
