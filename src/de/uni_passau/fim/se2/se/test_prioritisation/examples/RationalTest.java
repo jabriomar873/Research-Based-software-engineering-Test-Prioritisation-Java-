@@ -107,10 +107,7 @@ public class RationalTest {
 
     @Test
     public void test11() throws Throwable {
-        Rational rat = new Rational(-2, 0);
-        rat.reduce();
-        Rational correct = new Rational(1, 0);
-        assertEquals(correct, rat);
+        assertThrows(ArithmeticException.class, () -> new Rational(-2, 0));
     }
 
     @Test
@@ -147,9 +144,7 @@ public class RationalTest {
 
     @Test
     public void test15() throws Throwable {
-        Rational rat = new Rational(1, 0);
-        assertEquals(rat.num(), 1);
-        assertEquals(rat.denom(), 0);
+        assertThrows(ArithmeticException.class, () -> new Rational(1, 0));
     }
 
     @Test
@@ -340,7 +335,6 @@ public class RationalTest {
     @Test
     public void test40() throws Throwable {
         Rational a = new Rational(4, 2);
-        Rational b = new Rational(1, 0);
         long toTest = a.gcd(4, 2);
         long toTest2 = a.gcd(1, 0);
         assertEquals(1, toTest2);
@@ -398,6 +392,6 @@ public class RationalTest {
 
     @Test
     public void test46() throws Throwable {
-        Rational a = new Rational(1, 0);
+        assertThrows(ArithmeticException.class, () -> new Rational(1, 0));
     }
 }

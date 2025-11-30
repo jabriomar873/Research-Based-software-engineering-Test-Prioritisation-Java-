@@ -19,6 +19,9 @@ public class Rational {
      * @throws ArithmeticException if denominator is 0 (division by zero)
      */
     public Rational(long num, long denom) {
+        if (denom == 0) {
+            throw new ArithmeticException("");
+        }
         this.num = num;
         this.denom = denom;
         // keep representation normalized
