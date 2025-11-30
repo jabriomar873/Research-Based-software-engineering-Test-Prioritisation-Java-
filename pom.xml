@@ -235,6 +235,8 @@
                                     <exclude>**/test/**</exclude>
                                     <exclude>**/test.java/**</exclude>
                                     <exclude>**/*Test*</exclude>
+                                    <!-- Exclude internal coverage helper that is hard to instrument in this environment -->
+                                    <exclude>**/CoverageTracker*</exclude>
                                 </excludes>
                         </configuration>
                     </execution>
