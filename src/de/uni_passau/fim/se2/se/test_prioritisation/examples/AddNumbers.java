@@ -10,11 +10,10 @@ public class AddNumbers {
         int num1 = a;
         int num2 = b;
         int erg = num1 + num2;
+        boolean dings = false && a == 3;
         if (a == 3445) {
             erg = 3;
-        }
-        boolean dings = false && a == 3;
-        if (num1 > 222) {
+        } else if (num1 > 222) {
             erg = 334;
         }
         return erg;

@@ -26,4 +26,21 @@ public class OrderCrossoverTest {
         for (int v : child.getPositions()) seen[v] = true;
         for (int i = 0; i < 4; i++) assertTrue(seen[i]);
     }
+
+    @Test
+    public void nullParentsThrow() {
+        final OrderCrossover oc = new OrderCrossover(new Random(1));
+        assertThrows(NullPointerException.class, () -> oc.apply(null, null));
+    }
+
+    @Test
+    public void differentSizesThrow() {
+        final Random rnd = new Random(2);
+        final OrderCrossover oc = new OrderCrossover(rnd);
+        final int[] a = new int[]{0,1,2};
+        final int[] b = new int[]{0,1};
+        final TestOrder p1 = new TestOrder(new ShiftToBeginningMutation(rnd), a);
+        final TestOrder p2 = new TestOrder(new ShiftToBeginningMutation(rnd), b);
+        assertThrows(IllegalArgumentException.class, () -> oc.apply(p1, p2));
+    }
 }

@@ -46,9 +46,9 @@ public class Rational {
     public void reduce() {
         this.normalize();
         long g = gcd(Math.abs(this.num), Math.abs(this.denom));
-        if (g != 0) {
-            this.num = Math.abs(this.num) / g;
-            this.denom = Math.abs(this.denom) / g;
+        if (g > 0) {
+            this.num = this.num / g;
+            this.denom = this.denom / g;
         }
     }
 
