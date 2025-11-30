@@ -19,9 +19,6 @@ public class Rational {
      * @throws ArithmeticException if denominator is 0 (division by zero)
      */
     public Rational(long num, long denom) {
-        if (denom == 0) {
-            throw new ArithmeticException();
-        }
         this.num = num;
         this.denom = denom;
         // keep representation normalized
@@ -72,8 +69,12 @@ public class Rational {
      * @param r a Rational number object
      */
     public void add(Rational r) {
-        this.num = (this.num * r.denom()) + (r.num() * this.denom);
-        this.denom = this.denom * r.denom();
+        if (this.denom == r.denom()) {
+            this.num = this.num + r.num();
+        } else {
+            this.num = (this.num * r.denom()) + (r.num() * this.denom);
+            this.denom = this.denom * r.denom();
+        }
         this.normalize();
     }
 
@@ -83,8 +84,12 @@ public class Rational {
      * @param r a Rational number object
      */
     public void sub(Rational r) {
-        this.num = (this.num * r.denom()) - (r.num() * this.denom);
-        this.denom = this.denom * r.denom();
+        if (this.denom == r.denom()) {
+            this.num = this.num - r.num();
+        } else {
+            this.num = (this.num * r.denom()) - (r.num() * this.denom);
+            this.denom = this.denom * r.denom();
+        }
         this.normalize();
     }
 
