@@ -47,8 +47,8 @@ public class Rational {
         this.normalize();
         long g = gcd(Math.abs(this.num), Math.abs(this.denom));
         if (g != 0) {
-            this.num /= g;
-            this.denom /= g;
+            this.num = Math.abs(this.num) / g;
+            this.denom = Math.abs(this.denom) / g;
         }
     }
 
