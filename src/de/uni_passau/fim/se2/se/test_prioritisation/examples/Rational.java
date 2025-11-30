@@ -24,6 +24,8 @@ public class Rational {
         }
         this.num = num;
         this.denom = denom;
+        // keep representation normalized
+        normalize();
     }
 
     /**
@@ -31,16 +33,10 @@ public class Rational {
      * than the denominator.
      */
     private void normalize() {
-        long num = this.num;
-        long denom = this.denom;
-
-        if (denom < 0) {
-            if (num < 0) {
-                this.num = -num;
-                this.denom = -denom;
-            } else {
-                this.denom = -denom;
-            }
+        // Ensure the denominator is positive. Move any negative sign to the numerator.
+        if (this.denom < 0) {
+            this.num = -this.num;
+            this.denom = -this.denom;
         }
     }
 
@@ -49,9 +45,11 @@ public class Rational {
      */
     public void reduce() {
         this.normalize();
-        long g = gcd(this.num, this.denom);
-        this.num /= g;
-        this.denom /= g;
+        long g = gcd(Math.abs(this.num), Math.abs(this.denom));
+        if (g != 0) {
+            this.num /= g;
+            this.denom /= g;
+        }
     }
 
     /**
@@ -123,11 +121,7 @@ public class Rational {
             return false;
         }
         Rational a = (Rational) other;
-        if ((a.num() * this.denom()) == (this.num() * a.denom())) {
-            return true;
-        } else {
-            return false;
-        }
+        return (a.num() * this.denom()) == (this.num() * a.denom());
     }
 
     /**
@@ -138,17 +132,18 @@ public class Rational {
      * @return greatest common denominator
      */
     public long gcd(long a, long b) {
-        long g;
-        if (b == 0) {
-            return a;
-        } else {
-            g = gcd(b, (a % b));
-			if (g < 0) {
-				return -g;
-			} else {
-				return g;
-			}
+        // iterative Euclidean algorithm, return non-negative gcd
+        a = Math.abs(a);
+        b = Math.abs(b);
+        if (a == 0 && b == 0) {
+            return 0;
         }
+        while (b != 0) {
+            long t = a % b;
+            a = b;
+            b = t;
+        }
+        return Math.abs(a);
     }
 
 }
